@@ -728,6 +728,19 @@ test.describe('an area', () => {
     await expect(sec(page, 'needs').locator('.secb')).toBeVisible();
   });
 
+  test('a late "Done, next task" click after the last task does nothing', async ({ page, wiki }) => {
+    withAreas(wiki);
+    await openArea(page, 'Ardougne');
+    await page.locator('.tab[data-tier="elite"]').click();
+    for (let i = 0; i < 5; i++) await page.locator('#next-btn').click();
+    await expect(page.locator('#next-btn')).toHaveText('All tasks done');
+    const before = await stored(page, 'aprog.Ardougne');
+    // A fast double click can land before the button turns off: act as if it is still on.
+    await page.evaluate(() => { const b = document.getElementById('next-btn'); b.disabled = false; b.click(); });
+    await expect(page.locator('#pg-cnt')).toHaveText('5 / 5');
+    expect(await stored(page, 'aprog.Ardougne')).toEqual(before);
+  });
+
   test('a finished tier folds its tasks shut; open them to see and untick them', async ({ page, wiki }) => {
     withAreas(wiki);
     await openArea(page, 'Ardougne');
