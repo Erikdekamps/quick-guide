@@ -11,6 +11,7 @@
     "lint": "eslint . index.html",
     "check:version": "node tools/version.js check",
     "coverage": "rm -rf coverage && QG_COVERAGE=coverage playwright test --project=app && node tests/support/coverage.js coverage",
+    "crap": "node tests/support/crap.js coverage",
     "mutation": "QG_NODE_TEST=1 stryker run && node tests/support/mutants.js",
     "icon": "node tools/icon.js",
     "designs": "playwright test --project=designs",
