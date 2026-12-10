@@ -192,7 +192,7 @@ test.describe('export', () => {
     withAllAreas(wiki);
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: undefined });
-      document.execCommand = (c) => { const e = document.activeElement; window.__copy = [c, e.value.slice(e.selectionStart, e.selectionEnd)]; return true; };
+      document.execCommand = (c) => { const e = /** @type {HTMLInputElement} */ (document.activeElement); window.__copy = [c, e.value.slice(e.selectionStart, e.selectionEnd)]; return true; };
     });
     await openApp(page, expect);
     await openExport(page);
@@ -318,7 +318,7 @@ test.describe('import', () => {
     await openApp(page, expect);
     await openSettings(page);
     await page.getByRole('button', { name: 'Import state' }).click();
-    await page.locator('#bk-text').evaluate((t) => { t.value = '{"app":"Quick Guide","format":2,"x":"' + 'a'.repeat(3000000) + '"}'; });
+    await page.locator('#bk-text').evaluate((/** @type {HTMLTextAreaElement} */ t) => { t.value = '{"app":"Quick Guide","format":2,"x":"' + 'a'.repeat(3000000) + '"}'; });
     await page.getByRole('button', { name: 'Import', exact: true }).click();
     await expect(page.locator('#bk-err')).toHaveText('That file is too big to be a Quick Guide export.');
   });

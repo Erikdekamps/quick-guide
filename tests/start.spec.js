@@ -188,7 +188,7 @@ test.describe('search', () => {
     await openApp(page, expect);
     await page.evaluate(() => {
       window.draws = 0;
-      new MutationObserver((rs) => { window.draws += rs.filter((r) => r.target.id === 'qarea').length; })
+      new MutationObserver((rs) => { window.draws += rs.filter((r) => /** @type {Element} */ (r.target).id === 'qarea').length; })
         .observe(document.getElementById('qarea'), { childList: true });
     });
     await page.locator('#quest-link').pressSequentially('slayer');

@@ -22,9 +22,9 @@ function boardCss(css) { return css.replace(/--grain: url\([^;]*\);/g, '--grain:
 // written into the markup first (on a copy).
 // pick: only these parts of the screen (selectors), one after the other; without it, the whole screen.
 function snapshot(pick) {
-  const app = document.getElementById('app'), copy = app.cloneNode(true);
+  const app = document.getElementById('app'), copy = /** @type {HTMLElement} */ (app.cloneNode(true));
   const live = app.querySelectorAll('input, textarea, option'), kept = copy.querySelectorAll('input, textarea, option');
-  live.forEach((el, i) => {
+  live.forEach((/** @type {any} */ el, i) => {
     const to = kept[i];
     if (el.tagName === 'TEXTAREA') to.textContent = el.value;
     else if (el.tagName === 'OPTION') to.toggleAttribute('selected', el.selected);
@@ -32,7 +32,7 @@ function snapshot(pick) {
     else if (el.value) to.setAttribute('value', el.value); else to.removeAttribute('value');
   });
   // A picture of the app itself gets its full address.
-  copy.querySelectorAll('img[src]').forEach((im) => { im.setAttribute('src', im.src); });
+  copy.querySelectorAll('img[src]').forEach((/** @type {HTMLImageElement} */ im) => { im.setAttribute('src', im.src); });
   const html = pick ? pick.map((sel) => copy.querySelector(sel).outerHTML).join('') : copy.outerHTML;
   return { html, theme: document.documentElement.getAttribute('data-theme') || '' };
 }
