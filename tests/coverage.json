@@ -21,8 +21,7 @@
   ": ''",
   ": ''",
   "&& t.tasks.every(function (x) { return S.aprog.tasks[x.id]; })",
-  "delete S.aprog.open[t.id + ':tasks'];",
-  "return;"
+  "delete S.aprog.open[t.id + ':tasks'];"
  ],
  "js/app/backup.js": [
   "|| {}",
@@ -102,8 +101,6 @@
   "|| { id: id }"
  ],
  "js/app/core.js": [
-  "|| 0",
-  "continue;",
   "|| 0",
   "function () { fullTold = false; }",
   "|| []",
@@ -291,27 +288,8 @@
   "? 1e3",
   "? 1e6",
   ": -1",
-  "|| ''",
   "|| cap1(k)",
-  "|| null",
   ": ''",
-  "|| null",
-  ": ''",
-  "return null;",
-  "o.note = line(u.note, NOTE_MAX);",
-  ": ''",
-  "return null;",
-  "return null;",
-  "? ''",
-  "return null;",
-  "|| cap1(tier)",
-  "|| 'Task ' + g.task",
-  "|| a.name + ' ' + cap1(tier)",
-  ": ''",
-  "? ''",
-  "return null;",
-  "|| 'Achievement ' + g.cheevo",
-  "return null;",
   "id = newId('l');",
   ": []",
   ": null",
@@ -353,7 +331,6 @@
   "return;",
   "return;",
   "return;",
-  "|| g.title",
   "return;",
   "return;",
   "return;",
@@ -426,9 +403,6 @@
   ": ''",
   "catch (e) { return ''; }",
   "catch (e) { return s; }",
-  ": null",
-  ": 0",
-  ": undefined",
   "return;",
   "|| (rv && rv.revid)",
   "|| 0"
@@ -532,14 +506,7 @@
  "js/wiki/player.js": [
   "|| {}",
   "|| {}",
-  "? ql",
-  "return;",
-  ": {}",
-  "|| ''",
-  "|| name",
-  "throw err;",
-  "return;",
-  "? 'timeout'"
+  "throw err;"
  ],
  "js/wiki/quests.js": [
   "? ''",
