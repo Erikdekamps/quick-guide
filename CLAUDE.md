@@ -48,6 +48,7 @@ Quick Guide is plain files in the browser: no build step, and no npm packages in
 - Browser tests use the fake wiki in tests/support/app.js; only the *live.spec.js files go online.
 - Any error the page throws fails the test; a test that means to cause one lists it with `test.use({ pageErrors: [/text/] })`.
 - New code comes with tests: `npm run coverage` fails when it finds new code that no test runs. Only when that is right, run `npm run coverage -- --update` and say why in the PR.
+- A change to app code that the unit tests run also passes `npm run mutation` (slow: about half an hour). Only when a survivor is right, run `npm run mutation -- --update` and say why in the PR.
 - Only change what a test expects when the new behaviour is wanted, and say so in the commit.
 - No fixed waits (`waitForTimeout`) and no checks on how long something took: to prove nothing happened, move the page's clock (`page.clock`) or count calls (`caughtUp()` in tests/support/app.js). tests/unit/code.spec.js checks it.
 - Node files (tools, unit tests) get Node's names only. Code a browser test runs in `page.evaluate()` may use a browser name only when it is in `inPage` in eslint.config.js.

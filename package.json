@@ -11,6 +11,7 @@
     "lint": "eslint . index.html",
     "check:version": "node tools/version.js check",
     "coverage": "rm -rf coverage && QG_COVERAGE=coverage playwright test --project=app && node tests/support/coverage.js coverage",
+    "mutation": "QG_NODE_TEST=1 stryker run && node tests/support/mutants.js",
     "icon": "node tools/icon.js",
     "designs": "playwright test --project=designs",
     "security": "node tools/security.js",
@@ -19,8 +20,15 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.2",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/tap-runner": "10.1.1",
     "eslint": "10.16.0",
     "espree": "11.2.0",
     "globals": "17.15.0"
+  },
+  "overrides": {
+    "glob": "^15.0.3",
+    "minimatch": "^11.0.12",
+    "qs": "^6.16.1"
   }
 }

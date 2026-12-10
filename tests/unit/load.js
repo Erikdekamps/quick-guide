@@ -8,6 +8,9 @@
 //
 // With QG_COVERAGE set (npm run coverage), the unit tests also save which code of the app they ran, next to what the
 // browser tests ran, so tests/coverage.json counts both.
+//
+// The tests that use load() also run in plain Node (QG_NODE_TEST=1 node --test), for the mutation tests (stryker.config.js): then test
+// is Node's own, and the mutated app shares Stryker's state with Node, so Stryker knows which change is on.
 const fs = require('fs');
 const inspector = require('inspector');
 const path = require('path');
@@ -45,6 +48,16 @@ function storage(keys) {
   };
 }
 
+// The app's timers that are still waiting: in plain Node, they are stopped when a file's tests are done, so Node does not
+// wait for them before it ends.
+const WAITING = new Set();
+function later(fn, ms, ...args) {
+  const t = setTimeout(() => { WAITING.delete(t); fn(...args); }, ms);
+  WAITING.add(t);
+  return t;
+}
+function stop(t) { WAITING.delete(t); clearTimeout(t); }
+
 function load(opts = {}) {
   const el = () => ({ addEventListener() {}, removeEventListener() {} });
   const app = el();
@@ -61,13 +74,21 @@ function load(opts = {}) {
     document,
     localStorage: storage(opts.storage),
     fetch: opts.fetch || (() => Promise.reject(new Error('This test gave no fetch: load({ fetch })'))),
-    setTimeout, clearTimeout, AbortController, URL, URLSearchParams,
+    setTimeout: later, clearTimeout: stop, AbortController, URL, URLSearchParams,
     navigator: { userAgent: 'node' },
     location: { href: ORIGIN + '/', protocol: 'http:' },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     addEventListener() {}
   };
   window.window = window;
+  // In a mutation test run, Stryker keeps in Node's global which change is on (it says which in an environment
+  // variable) and which code ran. The app gets the same, as it has no process.env of its own.
+  const mutant = process.env.__STRYKER_ACTIVE_MUTANT__;
+  if (globalThis.__stryker__ || mutant) {
+    const ns = globalThis.__stryker__ || (globalThis.__stryker__ = {});
+    if (ns.activeMutant === undefined && mutant) ns.activeMutant = mutant;
+    window.__stryker__ = ns;
+  }
   const ctx = vm.createContext(window);
   for (const [f, src] of SOURCES) {
     // core.js reads the version from the ?v= it is loaded with, like in the browser
@@ -107,7 +128,17 @@ function fakeFetch(answer) {
 // The page titles a wiki API URL asks for.
 function titlesOf(url) { return new URL(url).searchParams.get('titles').split('|'); }
 
-const test = base.test.extend({
+// Node's own test runner (node --test), with the names of Playwright's: test(name, fn) and test.describe(name, fn).
+function nodeTest() {
+  const nt = require('node:test');
+  nt.after(() => { for (const w of WAITING) clearTimeout(w); WAITING.clear(); });
+  const t = (name, fn) => nt.test(name, () => fn({}));
+  t.describe = (name, fn) => nt.describe(name, fn);
+  return t;
+}
+
+// QG_NODE_TEST=1: plain Node (npm run mutation sets it).
+const test = process.env.QG_NODE_TEST ? nodeTest() : base.test.extend({
   appCoverage: [async ({}, use) => {
     const dir = process.env.QG_COVERAGE;
     if (!dir) { await use(); return; }
