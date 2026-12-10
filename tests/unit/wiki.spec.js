@@ -381,3 +381,75 @@ test.describe("a player's levels", () => {
     expect(p).toMatchObject({ source: 'Player Data', levels: { constitution: 90, runecrafting: 80, magic: 99 } });
   });
 });
+
+test.describe("a player's quests", () => {
+  const without = (p) => { const o = Object.assign({}, p); delete o.at; return o; };
+  const game = [
+    { title: 'Rune Mysteries', status: 'COMPLETED' },
+    { title: 'Dragon Slayer', status: 'STARTED', eligible: false },
+    { title: 'Imp Catcher', status: 'NOT_STARTED', eligible: false },
+    { title: 'Cook\'s Assistant', status: 'NOT_STARTED', eligible: true },
+    { title: 'Druidic Ritual', status: 'NOT_STARTED' },
+    { status: 'COMPLETED' }, null
+  ];
+  const quests = { runemysteries: 2, dragonslayer: 1, impcatcher: 0, cooksassistant: 0, druidicritual: 0 };
+  const titles = { runemysteries: 'Rune Mysteries', dragonslayer: 'Dragon Slayer', impcatcher: 'Imp Catcher',
+    cooksassistant: 'Cook\'s Assistant', druidicritual: 'Druidic Ritual' };
+
+  test('the Player Data API: quests, locked quests, levels and quest points', async () => {
+    const fetch = fakeFetch(() => ({ json: { name: ' Bob  ', qp: 120, qp_max: 400, quests: game,
+      skills: { magic: { level: 99 }, attack: { level: 'x' }, prayer: { level: '70' } } } }));
+    const p = await load({ fetch }).QG.loadPlayer(' bob ');
+    expect(fetch.urls).toEqual(['https://runescape.wiki/cors/m=adventurers-log/api/v1/playerData/bob?includeQuests=true&includeSkills=true']);
+    expect(Date.parse(p.at)).toBeGreaterThan(0);
+    expect(without(p)).toEqual({ name: 'Bob', source: 'Player Data', quests, titles, levels: { magic: 99, prayer: 70 },
+      locked: { impcatcher: 1 }, done: 1, started: 1, qp: 120, qpMax: 400 });
+  });
+
+  test('the Player Data API: quests as a map, no name, no quest points, no skills', async () => {
+    const fetch = fakeFetch(() => ({ json: { qp: null, qp_max: 'x', skills: 'none',
+      quests: { 1: { title: 'Rune Mysteries', status: 'COMPLETED' }, 2: { title: 'Imp Catcher', status: 'COMPLETED' } } } }));
+    expect(without(await load({ fetch }).QG.loadPlayer('Ann B'))).toEqual({ name: 'Ann B', source: 'Player Data',
+      quests: { runemysteries: 2, impcatcher: 2 }, titles: { runemysteries: 'Rune Mysteries', impcatcher: 'Imp Catcher' },
+      levels: {}, locked: {}, done: 2, started: 0 });
+    expect(fetch.urls[0]).toContain('/playerData/Ann%20B?');
+  });
+
+  test('a player the game does not know is "nodata" at once', async () => {
+    const fetch = fakeFetch(() => ({ status: 404, json: { error: 'PLAYER_NOT_FOUND' } }));
+    await expect(load({ fetch }).QG.loadPlayer('Nobody')).rejects.toMatchObject({ code: 'nodata' });
+    expect(fetch.urls).toHaveLength(1);
+  });
+
+  test('an answer that is not ok is not used, even with quests in it', async () => {
+    const fetch = fakeFetch((url) => (url.startsWith('https://runescape.wiki/cors/m=adventurers-log/api/v1/playerData/') ?
+      { status: 500, json: { quests: game } } : { json: { name: 'Bob', quests: [game[0]] } }));
+    const p = await load({ fetch }).QG.loadPlayer('Bob');
+    expect(fetch.urls).toHaveLength(2);
+    expect(p.quests).toEqual({ runemysteries: 2 });
+  });
+
+  test('RuneMetrics, when the Player Data API has no quests', async () => {
+    const fetch = fakeFetch((url) => {
+      if (/playerData/.test(url)) return { json: { quests: [] } };
+      if (/playerQuests/.test(url)) return { json: { quests: game } };
+      return { json: { skills: [{ id: 7, level: 80 }, { id: 99, level: 5 }, { id: 3, level: 'x' }, null] } };
+    });
+    const p = await load({ fetch }).QG.loadPlayer('Bob');
+    expect(fetch.urls.slice(2)).toEqual(['https://runescape.wiki/cors/m=adventurers-log/api/v1/playerQuests/Bob',
+      'https://runescape.wiki/cors/m=hiscore/index_lite.json?player=Bob']);
+    expect(without(p)).toEqual({ name: 'Bob', source: 'RuneMetrics', quests, titles, levels: { magic: 80 },
+      locked: { impcatcher: 1 }, done: 1, started: 1 });
+  });
+
+  test('RuneMetrics: levels without quests still count; nothing at all is an error', async () => {
+    const levels = fakeFetch((url) => (/hiscore/.test(url) ? { json: { skills: [{ id: 1, level: 50 }] } } : { status: 404, json: {} }));
+    expect(await load({ fetch: levels }).QG.loadPlayer('Bob')).toMatchObject({ source: 'RuneMetrics', quests: {}, levels: { attack: 50 }, done: 0 });
+    const empty = fakeFetch((url) => (/hiscore/.test(url) ? { json: { skills: 'none' } } : { json: { quests: [] } }));
+    await expect(load({ fetch: empty }).QG.loadPlayer('Bob')).rejects.toMatchObject({ code: 'nodata' });
+    const down = fakeFetch(() => { throw new Error('down'); });
+    await expect(load({ fetch: down }).QG.loadPlayer('Bob')).rejects.toMatchObject({ code: 'network' });
+    const half = fakeFetch((url) => { if (/hiscore/.test(url)) throw new Error('down'); return { json: {} }; });
+    await expect(load({ fetch: half }).QG.loadPlayer('Bob')).rejects.toMatchObject({ code: 'nodata' });
+  });
+});

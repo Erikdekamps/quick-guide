@@ -119,11 +119,63 @@ test.describe('saving', () => {
     expect(storage.saved('quest.a')).not.toBe(null);
   });
 
-  test('a guide is not dropped to make room for itself', () => {
-    const { A, storage } = full({ meta: { a: { at: 1 }, b: { at: 5 } }, 'quest.a': big(50), 'quest.b': big(50) }, 10);
-    expect(A.sset('quest.a', big(60))).toBe(true);
+  test('a guide, area or cape is not dropped to make room for itself', () => {
+    for (const k of ['quest.a', 'area.a', 'cape.a']) {
+      const old = { fetchedAt: '2026-01-01T00:00:00Z', t: 'x' };
+      const { A, storage } = full({ [k]: old }, 10);
+      expect(A.sset(k, big(500)), k).toBe(false);
+      expect(storage.saved(k), k).toEqual(old);
+    }
+  });
+
+  test('the guide, area and cape on screen stay', () => {
+    const cape = (at) => ({ fetchedAt: at, t: 'x'.repeat(50) });
+    const keys = { meta: { a: { at: 1 }, b: { at: 5 } }, 'quest.a': big(50), 'quest.b': big(50) };
+    let { A, storage } = full(keys, size({ x: big(50) }));
+    A.S.key = 'a';
+    expect(A.sset('x', big(50))).toBe(true);
+    expect(storage.saved('quest.a')).not.toBe(null);
     expect(storage.saved('quest.b')).toBe(null);
-    expect(storage.saved('quest.a')).toEqual(big(60));
+    ({ A, storage } = full({ ameta: { a: { at: 1 }, b: { at: 5 } }, 'area.a': big(50), 'area.b': big(50) }, size({ x: big(50) })));
+    A.S.areaKey = 'a';
+    expect(A.sset('x', big(50))).toBe(true);
+    expect(storage.saved('area.a')).not.toBe(null);
+    expect(storage.saved('area.b')).toBe(null);
+    ({ A, storage } = full({ 'cape.a': cape('2026-01-01T00:00:00Z'), 'cape.b': cape('2026-02-01T00:00:00Z') }, size({ x: big(50) })));
+    A.S.capeKey = 'a';
+    expect(A.sset('x', big(50))).toBe(true);
+    expect(storage.saved('cape.a')).not.toBe(null);
+    expect(storage.saved('cape.b')).toBe(null);
+  });
+
+  test('of two read at the same time, the first goes', () => {
+    const cape = (at) => ({ fetchedAt: at, t: 'x'.repeat(50) });
+    for (const [keys, gone, stays] of [
+      [{ meta: { a: { at: 3 }, b: { at: 3 } }, 'quest.a': big(50), 'quest.b': big(50) }, 'quest.a', 'quest.b'],
+      [{ ameta: { a: { at: 3 }, b: { at: 3 } }, 'area.a': big(50), 'area.b': big(50) }, 'area.a', 'area.b'],
+      [{ 'cape.a': cape('2026-01-01T00:00:00Z'), 'cape.b': cape('2026-01-01T00:00:00Z') }, 'cape.a', 'cape.b'],
+      [{ 'cape.a': cape('2026-01-01T00:00:00Z'), 'cape.b': cape('2026-03-01T00:00:00Z') }, 'cape.a', 'cape.b']
+    ]) {
+      const { A, storage } = full(keys, size({ x: big(50) }));
+      expect(A.sset('x', big(50)), gone).toBe(true);
+      expect(storage.saved(gone), gone).toBe(null);
+      expect(storage.saved(stays), gone).not.toBe(null);
+    }
+  });
+
+  test('what was read for one draw is read again after a value is deleted', () => {
+    const { A } = load();
+    let n = 0;
+    const read = A.forNow(() => ++n);
+    expect(read()).toBe(1);
+    expect(read()).toBe(1);
+    A.sset('x', 1);
+    expect(read()).toBe(2);
+    A.sdel('x');
+    expect(read()).toBe(3);
+    A.sset('x', 1);
+    A.sdel('x');
+    expect(read()).toBe(4);
   });
 
   test('with no guides left, the area read longest ago goes, then the oldest cape', () => {
