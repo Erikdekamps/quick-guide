@@ -74,7 +74,7 @@ function compare(saved, now, exists) {
   return { problems, gone };
 }
 
-module.exports = { blocks, compareFile, compare };
+module.exports = { ranIn, blocks, compareFile, compare };
 
 if (require.main === module) {
   const dir = process.argv[2] || 'coverage', files = ranIn(dir), now = {};

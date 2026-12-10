@@ -66,11 +66,11 @@ module.exports = [
   { files: ['index.html'], processor: inlineScripts },
   { files: ['index.html/*.js'], languageOptions: browser, rules },
   // Node only: a name of the browser (window, document) is a mistake here.
-  { files: ['tools/**/*.js', '*.config.js', 'tests/unit/**/*.js', 'tests/support/coverage.js', 'tests/support/mutants.js'], languageOptions: node, rules: nodeRules },
+  { files: ['tools/**/*.js', '*.config.js', 'tests/unit/**/*.js', 'tests/support/coverage.js', 'tests/support/mutants.js', 'tests/support/crap.js'], languageOptions: node, rules: nodeRules },
   // The browser tests and the designs tool: Node, and the page inside page.evaluate().
   {
     files: ['tests/*.js', 'tests/support/**/*.js', 'tools/designs/**/*.js'],
-    ignores: ['tests/support/coverage.js', 'tests/support/mutants.js'],
+    ignores: ['tests/support/coverage.js', 'tests/support/mutants.js', 'tests/support/crap.js'],
     languageOptions: { ...node, globals: { ...globals.node, ...inPage } },
     rules: nodeRules
   }

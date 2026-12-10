@@ -162,6 +162,7 @@ No other service is used. The fonts come with the app (`vendor/fonts/`).
 | `tests/support/` | What the tests share: `app.js` (the fake wiki and the helpers of the browser tests) and `coverage.js` (which code no test runs) |
 | `tests/fixtures/` | Pages of the wiki, saved, for the fake wiki (`tests/fixtures/wiki/`) |
 | `tests/coverage.json` | The code no test runs yet (see [Tests](#tests)) |
+| `tests/support/crap.js`, `tests/crap.json` | The CRAP check: functions too complex for how much of them the tests run (see [Tests](#tests)) |
 | `stryker.config.js`, `tests/support/mutants.js`, `tests/mutants.json` | The mutation tests: small changes to the app that no unit test notices yet (see [Tests](#tests)) |
 | `tools/designs/` | Builds the design boards and their pictures from the app: `npm run designs` (see [designs/README.md](designs/README.md)). `screens.js` has the screens: what is saved, and the clicks that lead to each one |
 | `eslint.config.js` | The code check: `npm run lint` |
@@ -225,6 +226,10 @@ in a 360 × 720 window, like Alt1, and click through it like a person would.
   that no test runs (a part of an `if`, a fallback, a function), in the unit tests or in the browser.
   `tests/coverage.json` lists the code no test runs yet. The pieces of code themselves are compared, not how many
   there are: new code without a test fails, also when other code without a test went away.
+- The CRAP check scores every function: complexity² × (1 − coverage)³ + complexity. Complexity is 1, plus 1 for each
+  `if`, `?:`, `&&`, `||`, `??`, loop, `case` and `catch`. Coverage is the share of the function that the tests run. A
+  function over 15 fails, unless `tests/crap.json` lists it with a score it does not go over. It runs on GitHub after
+  `npm run coverage`.
 - Mutation tests check that the unit tests check what the code does, not only that it runs. [Stryker](https://stryker-mutator.io/)
   makes small changes to the app, one at a time, such as `<` into `<=` or `&&` into `||`. Then it runs the unit tests that
   run that code. A test that fails "kills" the change. A change that survives is one no test noticed.
@@ -258,6 +263,7 @@ npm test
 - `npm run test:live` checks against the real wiki (needs the internet).
 - `npm run coverage` runs the tests and shows how much of each file they run. It fails when there is code no test runs
   that `tests/coverage.json` does not list. When code in that list is gone, `npm run coverage -- --update` saves that.
+- `npm run crap` runs the CRAP check, after `npm run coverage`. `npm run crap -- --update` saves the scores of now.
 - `npm run mutation` runs the mutation tests (about 20 minutes), then checks the survivors against `tests/mutants.json`.
   When survivors are gone, `npm run mutation -- --update` saves that. The report is in `reports/mutation/index.html`.
 - `npm run bump -- patch|minor|major` and `npm run check:version` (see [Versions](#versions)).
