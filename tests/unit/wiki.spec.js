@@ -453,3 +453,22 @@ test.describe("a player's quests", () => {
     await expect(load({ fetch: half }).QG.loadPlayer('Bob')).rejects.toMatchObject({ code: 'nodata' });
   });
 });
+
+test.describe("a player's lookup going wrong", () => {
+  test('RuneMetrics: quests without levels still count', async () => {
+    const fetch = fakeFetch((url) => (/playerQuests/.test(url) ? { json: { quests: [{ title: 'Rune Mysteries', status: 'COMPLETED' }] } } : { status: 404, json: {} }));
+    expect(await load({ fetch }).QG.loadPlayer('Ann')).toMatchObject({ source: 'RuneMetrics', quests: { runemysteries: 2 }, levels: {}, done: 1 });
+  });
+
+  test('what each error says', async () => {
+    const unknown = fakeFetch(() => ({ status: 404, json: { error: 'PLAYER_NOT_FOUND' } }));
+    await expect(load({ fetch: unknown }).QG.loadPlayer('Nobody')).rejects.toMatchObject({ code: 'nodata', message: 'No such player.' });
+    const empty = fakeFetch(() => ({ json: {} }));
+    await expect(load({ fetch: empty }).QG.loadPlayer('Bob')).rejects.toMatchObject({ code: 'nodata', message: 'No player data.' });
+  });
+
+  test('both too slow is "timeout"', async () => {
+    const slow = fakeFetch(() => { throw Object.assign(new Error('slow'), { name: 'AbortError' }); });
+    await expect(load({ fetch: slow }).QG.loadPlayer('Bob')).rejects.toMatchObject({ code: 'timeout' });
+  });
+});
