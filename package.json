@@ -1,7 +1,7 @@
 {
   "name": "quick-guide",
   "private": true,
-  "version": "1.45.1",
+  "version": "1.45.2",
   "description": "RuneScape Wiki quest quick guides, capes and Area Tasks as a tick list, made for the Alt1 browser.",
   "license": "GPL-3.0-only",
   "scripts": {
@@ -9,6 +9,7 @@
     "test:unit": "playwright test --project=unit",
     "test:live": "playwright test --project=live",
     "lint": "eslint . index.html",
+    "types": "tsc -p jsconfig.json && tsc -p tests/jsconfig.json",
     "check:version": "node tools/version.js check",
     "coverage": "rm -rf coverage && QG_COVERAGE=coverage playwright test --project=app && node tests/support/coverage.js coverage",
     "crap": "node tests/support/crap.js coverage",
@@ -24,9 +25,11 @@
     "@playwright/test": "1.65.2",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/tap-runner": "10.1.1",
+    "@types/node": "22.20.8",
     "eslint": "10.16.0",
     "espree": "11.2.0",
-    "globals": "17.15.0"
+    "globals": "17.15.0",
+    "typescript": "7.0.2"
   },
   "overrides": {
     "glob": "^15.0.3",

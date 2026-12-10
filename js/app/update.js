@@ -70,7 +70,7 @@
       (l.failed ? ' Could not read ' + plural(l.failed, 'page', 'pages') + '.' : '') + ' It checks by itself once a week.';
   }
   function showStatus() {
-    var el = byId('upd-msg'), b = document.querySelector('[data-act="update-all"]');
+    var el = byId('upd-msg'), b = /** @type {HTMLButtonElement} */ (document.querySelector('[data-act="update-all"]'));
     if (el) el.textContent = updateText();
     if (b) b.disabled = !!S.upd;
   }

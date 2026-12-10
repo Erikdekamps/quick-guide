@@ -357,7 +357,7 @@
         note.textContent = 'Could not read ' + failed.join(' and ') + ', so ' + (failed.length === 1 ? 'its' : 'their') + ' tasks are not in the file.';
         note.hidden = false;
       }
-      var a = byId('bk-save'), c = document.querySelector('[data-act="bk-copy"]');
+      var a = byId('bk-save'), c = /** @type {HTMLButtonElement} */ (document.querySelector('[data-act="bk-copy"]'));
       try {
         S.bkUrl = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
         a.href = S.bkUrl;
@@ -383,7 +383,7 @@
     // A task in the file is found by its number or its name, so the app must know the tasks of every area first:
     // it reads the areas it does not know yet, then imports.
     if (waited !== true && String(ta.value).length <= MAX_FILE && fileHasAreas(ta.value) && missingAreas().length) {
-      var btn = document.querySelector('[data-act="bk-import"]');
+      var btn = /** @type {HTMLButtonElement} */ (document.querySelector('[data-act="bk-import"]'));
       if (btn) btn.disabled = true;
       err.textContent = 'Reading the areas first, so their tasks are found\u2026';
       err.hidden = false;

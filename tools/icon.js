@@ -12,7 +12,7 @@ const svg = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(root, 'icon
   const page = await browser.newPage({ viewport: { width: 64, height: 64 } });
   await page.setContent('<!doctype html><style>html, body { margin: 0; background: transparent; } img { display: block; }</style>' +
     '<img src="' + svg + '" width="64" height="64" alt="">');
-  await page.locator('img').evaluate((im) => im.decode());
+  await page.locator('img').evaluate((/** @type {HTMLImageElement} */ im) => im.decode());
   await page.screenshot({ path: path.join(root, 'icon.png'), omitBackground: true, clip: { x: 0, y: 0, width: 64, height: 64 } });
   await browser.close();
   console.log('icon.png made from icon.svg');

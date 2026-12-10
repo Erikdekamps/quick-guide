@@ -140,7 +140,7 @@ test.describe('My list: limits, and names with a number', () => {
     expect(A.T.subsFull(full)).toBe('A goal has at most 20 sub tasks.');
     const subs = () => Array.from({ length: 20 }, (_, i) => ({ id: 's' + i, title: 'Sub ' + i }));
     const items = Array.from({ length: 150 }, (_, i) => ({ id: 'g' + i, at: 1, kind: 'other', title: 'Goal ' + i, subs: subs() }));
-    const app = load({ storage: { todo: { v: 1, lists: [{ id: 'l1', name: 'Big', items: items.concat([{ id: 'x', at: 1, kind: 'other', title: 'Free' }]) }] } } });
+    const app = load({ storage: { todo: { v: 1, lists: [{ id: 'l1', name: 'Big', items: items.concat(/** @type {any[]} */ ([{ id: 'x', at: 1, kind: 'other', title: 'Free' }])) }] } } });
     expect(app.A.T.subCount()).toBe(3000);
     expect(app.A.T.subsFull(app.A.T.todo().lists[0].items[150])).toBe('You have 3,000 sub tasks. Remove some first.');
     expect(A.T.subsFull({})).toBe('');

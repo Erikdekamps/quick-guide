@@ -387,9 +387,9 @@ test.describe('maps', () => {
     // a map further down waits to be seen; folding its box stops the wait, opening it waits again
     const far = page.locator('details.acc').last();
     await expect(far.locator('.map')).toHaveAttribute('data-watch', '1');
-    await far.evaluate((d) => { d.open = false; });
+    await far.evaluate((/** @type {HTMLDetailsElement} */ d) => { d.open = false; });
     await expect(far.locator('.map')).not.toHaveAttribute('data-watch', '1');
-    await far.evaluate((d) => { d.open = true; });
+    await far.evaluate((/** @type {HTMLDetailsElement} */ d) => { d.open = true; });
     await expect(far.locator('.map')).toHaveAttribute('data-watch', '1');
     await expect(far.locator('.map')).not.toHaveClass(/leaflet-container/);
   });

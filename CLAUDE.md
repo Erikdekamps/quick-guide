@@ -4,7 +4,7 @@ Quick Guide is plain files in the browser: no build step, and no npm packages in
 
 ## Before every push
 
-- Run `npm run lint` and `npm test` (the unit tests run first); everything must pass.
+- Run `npm run lint`, `npm run types` and `npm test` (the unit tests run first); everything must pass.
 - When the app changed, run `npm run check:version -- origin/main`.
 - Never commit local changes to playwright.config.js (like a Chromium path). When the installed Chromium is another version than Playwright wants, link it under the name Playwright looks for instead.
 - A change to code or tools also passes `npm run coverage` and, when it touches the designs, `npm run designs` (nothing new when the app did not change).

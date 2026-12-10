@@ -360,7 +360,7 @@
       else if (sort === 'len') d = rank(LEN_ORDER, a.q.len) - rank(LEN_ORDER, b.q.len) || String(a.q.len).localeCompare(String(b.q.len));
       else if (sort === 'ser') {
         var ga = groupOf(a.q, sort), gb = groupOf(b.q, sort);
-        d = (ga === 'No series') - (gb === 'No series') || ga.localeCompare(gb);
+        d = Number(ga === 'No series') - Number(gb === 'No series') || ga.localeCompare(gb);
       } else if (sort === 'rel') d = (Date.parse(b.q.rel) || 0) - (Date.parse(a.q.rel) || 0);
       else if (sort === 'opt') d = (orderRank(a.q) || 1e9) - (orderRank(b.q) || 1e9);
       return d || byName(a, b);
@@ -673,7 +673,7 @@
     S.prog.open['ov:' + id] = open;
     saveProg();
     el.querySelector('.sech').setAttribute('aria-expanded', open ? 'true' : 'false');
-    el.querySelector('.secb').hidden = !open;
+    /** @type {HTMLElement} */ (el.querySelector('.secb')).hidden = !open;
     resizeMaps();
     startMaps();
     alignTop(el, false);
@@ -748,7 +748,7 @@
         btn.querySelector('.c').textContent = st.total ? (full ? '\u2713 ' : '') + st.done + ' / ' + st.total : '';
         var open = isOpen(sec, cur);
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        el.querySelector('.secb').hidden = !open;
+        /** @type {HTMLElement} */ (el.querySelector('.secb')).hidden = !open;
       });
       var nb = byId('next-btn');
       if (nb) { nb.disabled = !cur; nb.querySelector('span').textContent = cur ? 'Done, next step' : 'All steps done'; }

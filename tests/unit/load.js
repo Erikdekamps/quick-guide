@@ -137,7 +137,7 @@ function nodeTest() {
 }
 
 // QG_NODE_TEST=1: plain Node.
-const test = process.env.QG_NODE_TEST ? nodeTest() : base.test.extend({
+const test = process.env.QG_NODE_TEST ? nodeTest() : base.test.extend(/** @type {any} */ ({
   appCoverage: [async ({}, use) => {
     const dir = process.env.QG_COVERAGE;
     if (!dir) { await use(); return; }
@@ -154,6 +154,6 @@ const test = process.env.QG_NODE_TEST ? nodeTest() : base.test.extend({
     fs.writeFileSync(path.join(dir, 'unit-' + process.pid + '.json'), JSON.stringify(out));
     session.disconnect();
   }, { scope: 'worker', auto: true }]
-});
+}));
 
 module.exports = { test, expect: base.expect, load, fakeFetch, titlesOf, storage, ROOT, VERSION };

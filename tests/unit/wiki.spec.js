@@ -27,7 +27,7 @@ test.describe('reading what you type', () => {
   ];
   for (const [input, want] of cases) {
     test('"' + input + '"', () => {
-      expect(QG.titleFromInput(input)).toMatchObject(want);
+      expect(QG.titleFromInput(input)).toMatchObject(/** @type {Record<string, unknown>} */ (want));
     });
   }
 });
@@ -195,7 +195,7 @@ test.describe('asking the wiki', () => {
     await QG.inTurns([1, 2, 3, 4, 5, 6, 7], (x) => {
       open++;
       most = Math.max(most, open);
-      return new Promise((r) => { setTimeout(() => { open--; done.push(x); r(); }, 1); });
+      return new Promise((/** @type {(v?: any) => void} */ r) => { setTimeout(() => { open--; done.push(x); r(); }, 1); });
     }, 3);
     expect(most).toBe(3);
     expect(done.sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);

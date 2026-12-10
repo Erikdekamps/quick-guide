@@ -882,7 +882,7 @@ test.describe('a list as text', () => {
   test('Copy without the clipboard (Alt1 or an old browser): the text is selected and copied', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: undefined });
-      document.execCommand = (c) => { const e = document.activeElement; window.__cmd = c + ':' + e.value.slice(e.selectionStart, e.selectionEnd); return true; };
+      document.execCommand = (c) => { const e = /** @type {HTMLInputElement} */ (document.activeElement); window.__cmd = c + ':' + e.value.slice(e.selectionStart, e.selectionEnd); return true; };
     });
     await openList(page, lists({ Today: [{ kind: 'other', title: 'Rope' }] }));
     await listMenu(page, 'Today');

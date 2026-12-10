@@ -41,7 +41,7 @@ test.describe('the test setup', () => {
 
   test('every test with "live.spec.js" in its name is in the live project, and no other', () => {
     const config = require('../../playwright.config.js');
-    const live = config.projects.find((p) => p.name === 'live'), app = config.projects.find((p) => p.name === 'app');
+    const live = /** @type {any} */ (config.projects.find((p) => p.name === 'live')), app = /** @type {any} */ (config.projects.find((p) => p.name === 'app'));
     for (const f of fs.readdirSync(path.join(ROOT, 'tests')).filter((n) => n.endsWith('.spec.js'))) {
       const isLive = /live\.spec\.js$/.test(f);
       expect(live.testMatch.test(f), f).toBe(isLive);
@@ -61,7 +61,7 @@ test.describe('the test setup', () => {
 
 test.describe('the code check', () => {
   // How eslint.config.js finds the scripts written in an HTML file itself.
-  const { preprocess } = require('../../eslint.config.js').find((c) => c.processor).processor;
+  const { preprocess } = /** @type {any} */ (require('../../eslint.config.js').find((/** @type {any} */ c) => c.processor)).processor;
 
   test('it checks the script in an HTML file, on its own lines, in any case; not one it loads with src', () => {
     const html = '<p>a</p>\n<script>\nvar a = 1;\n</script>\n<SCRIPT type="text/javascript">b();</SCRIPT >\n' +
@@ -132,7 +132,7 @@ function sharing() {
   for (const file of appFiles) {
     const ast = espree.parse(read(file), { ecmaVersion: 2017, sourceType: 'script', loc: true });
     // depth: 1 is the top of the file (inside its (function (A) { ... }) wrapper), more is inside a function.
-    (function walk(n, parent, depth) {
+    (function walk(/** @type {any} */ n, parent, depth) {
       if (n.type === 'MemberExpression' && !n.computed && n.object.type === 'Identifier' && n.object.name === 'A') {
         const name = n.property.name;
         if (parent.type === 'AssignmentExpression' && parent.left === n) share(name, file);
