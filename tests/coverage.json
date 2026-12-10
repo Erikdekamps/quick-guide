@@ -21,7 +21,8 @@
   ": ''",
   ": ''",
   "&& t.tasks.every(function (x) { return S.aprog.tasks[x.id]; })",
-  "delete S.aprog.open[t.id + ':tasks'];"
+  "delete S.aprog.open[t.id + ':tasks'];",
+  "return;"
  ],
  "js/app/backup.js": [
   "|| {}",
@@ -101,6 +102,7 @@
   "|| { id: id }"
  ],
  "js/app/core.js": [
+  "|| 0",
   "|| 0",
   "function () { fullTold = false; }",
   "|| []",
@@ -290,6 +292,17 @@
   ": -1",
   "|| cap1(k)",
   ": ''",
+  ": ''",
+  "return null;",
+  ": ''",
+  "return null;",
+  "return null;",
+  "? ''",
+  "return null;",
+  ": ''",
+  "? ''",
+  "return null;",
+  "return null;",
   "id = newId('l');",
   ": []",
   ": null",
@@ -403,6 +416,9 @@
   ": ''",
   "catch (e) { return ''; }",
   "catch (e) { return s; }",
+  ": null",
+  ": 0",
+  ": undefined",
   "return;",
   "|| (rv && rv.revid)",
   "|| 0"

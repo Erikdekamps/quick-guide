@@ -150,12 +150,12 @@ test.describe('saving', () => {
 
   test('of two read at the same time, the first goes', () => {
     const cape = (at) => ({ fetchedAt: at, t: 'x'.repeat(50) });
-    for (const [keys, gone, stays] of [
+    for (const [keys, gone, stays] of /** @type {[object, string, string][]} */ ([
       [{ meta: { a: { at: 3 }, b: { at: 3 } }, 'quest.a': big(50), 'quest.b': big(50) }, 'quest.a', 'quest.b'],
       [{ ameta: { a: { at: 3 }, b: { at: 3 } }, 'area.a': big(50), 'area.b': big(50) }, 'area.a', 'area.b'],
       [{ 'cape.a': cape('2026-01-01T00:00:00Z'), 'cape.b': cape('2026-01-01T00:00:00Z') }, 'cape.a', 'cape.b'],
       [{ 'cape.a': cape('2026-01-01T00:00:00Z'), 'cape.b': cape('2026-03-01T00:00:00Z') }, 'cape.a', 'cape.b']
-    ]) {
+    ])) {
       const { A, storage } = full(keys, size({ x: big(50) }));
       expect(A.sset('x', big(50)), gone).toBe(true);
       expect(storage.saved(gone), gone).toBe(null);
