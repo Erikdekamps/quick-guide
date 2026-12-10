@@ -87,6 +87,9 @@ jobs:
       # test runs (tests/coverage.json).
       - name: Tests and coverage
         run: npm run coverage
+      # No function too complex for how much of it the tests run (tests/crap.json).
+      - name: CRAP check
+        run: npm run crap
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
