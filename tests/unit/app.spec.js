@@ -1,6 +1,6 @@
 // The app (js/app), without a browser: small helpers, what you type or paste in My list, and how Update from the wiki
 // decides what to read again. Screens and clicks need a browser: tests/*.spec.js.
-const { test, expect, load } = require('./load');
+const { test, expect, load, fakeFetch } = require('./load');
 
 const DAY = 24 * 3600 * 1000;
 const { A } = load();
@@ -354,5 +354,23 @@ test.describe('My list: a link to the wiki', () => {
     });
     app.A.T.lookUpWiki();
     expect(app.storage.saved('todo').lists[0].items.map((g) => g.wiki)).toEqual(['', '']);
+  });
+});
+
+test.describe('checking the wiki by itself', () => {
+  const DAY = 24 * 3600 * 1000;
+  const kept = (ago) => ({ upd: { at: Date.now() - ago, found: {} }, meta: { x: { at: 1 } }, 'quest.x': { sections: [], page: 'X' } });
+
+  test('once a week, and only when the app keeps something', () => {
+    const fetch = fakeFetch(() => ({ json: {} }));
+    let A = load({ fetch, storage: kept(6.9 * DAY) }).A;
+    A.autoUpdate();
+    expect(A.S.upd).toBe(null);
+    A = load({ fetch, storage: kept(7.1 * DAY) }).A;
+    A.autoUpdate();
+    expect(A.S.upd).toMatchObject({ step: 'check', total: 1 });
+    A = load({ fetch, storage: { upd: { at: Date.now() - 8 * DAY } } }).A;
+    A.autoUpdate();
+    expect(A.S.upd).toBe(null);
   });
 });

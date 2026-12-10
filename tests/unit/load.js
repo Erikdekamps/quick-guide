@@ -4,7 +4,7 @@
 // load() runs js/wiki and js/app (not main.js, which starts the app) in a stand-in for a page, with only what the
 // files touch while they load. Code that needs a real page (reading wiki HTML, drawing a screen) throws "needs a
 // browser": test that in a browser test (tests/*.spec.js). load({ fetch, storage }) gives the files a fake fetch and
-// what localStorage holds (without the "qg1." in front).
+// what localStorage holds (without the "qg1." in front), and limit: how many letters it holds at most.
 //
 // With QG_COVERAGE set (npm run coverage), the unit tests also save which code of the app they ran, next to what the
 // browser tests ran, so tests/coverage.json counts both.
@@ -31,12 +31,16 @@ const NO_PAGE = new Proxy({}, {
   }
 });
 
-// localStorage, in memory. keys: what it holds, without "qg1.".
-function storage(keys) {
+// localStorage, in memory. keys: what it holds, without "qg1.". limit: how many letters it holds at most, keys too.
+function storage(keys, limit) {
   const m = new Map(Object.entries(keys || {}).map(([k, v]) => ['qg1.' + k, typeof v === 'string' ? v : JSON.stringify(v)]));
   return {
     getItem: (k) => (m.has(k) ? m.get(k) : null),
-    setItem: (k, v) => { m.set(k, String(v)); },
+    setItem: (k, v) => {
+      const size = [...m].reduce((n, [a, b]) => (a === k ? n : n + a.length + b.length), 0) + k.length + String(v).length;
+      if (limit != null && size > limit) throw Object.assign(new Error('The quota has been exceeded.'), { name: 'QuotaExceededError' });
+      m.set(k, String(v));
+    },
     removeItem: (k) => { m.delete(k); },
     key: (i) => [...m.keys()][i] ?? null,
     get length() { return m.size; },
@@ -68,7 +72,7 @@ function load(opts = {}) {
   };
   const window = {
     document,
-    localStorage: storage(opts.storage),
+    localStorage: storage(opts.storage, opts.limit),
     fetch: opts.fetch || (() => Promise.reject(new Error('This test gave no fetch: load({ fetch })'))),
     setTimeout: later, clearTimeout: stop, AbortController, URL, URLSearchParams,
     navigator: { userAgent: 'node' },
