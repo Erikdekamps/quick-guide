@@ -44,7 +44,7 @@ test('a click anywhere on the row ticks it, but a link still works as a link', a
 
 test('with "Done steps and tasks" ticked, ticked items stay, and can be unticked', async ({ page }) => {
   await page.locator('.bn[data-home="settings"]').click();
-  await page.getByRole('menuitemcheckbox', { name: 'Done steps and tasks' }).click();
+  await page.getByRole('switch', { name: 'Done steps and tasks' }).click();
   await page.keyboard.press('Escape');
   const lantern = item(page, 'sapphire lantern');
   await lantern.locator('.cb').click();

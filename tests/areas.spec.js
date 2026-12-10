@@ -665,7 +665,7 @@ test.describe('an area', () => {
     // like the wiki: the level stays plain. Too low: a red cross (your level in its tooltip) and "+ goal". Enough: a green tick.
     await expect(sk.nth(0)).toHaveClass(/\blow\b/);
     await expect(sk.nth(0)).toHaveText('16 Thieving goal');
-    await expect(sk.nth(0).locator('.addgoal')).toHaveAttribute('aria-label', 'Add 16 Thieving to my list');
+    await expect(sk.nth(0).locator('.addgoal')).toHaveAttribute('aria-label', 'Add 16 Thieving as a goal');
     await expect(sk.nth(1).locator('.addgoal')).toHaveCount(0);
     await expect(sk.nth(0).locator('.lv')).toHaveCSS('color', 'rgb(236, 230, 218)');
     await expect(sk.nth(0).locator('.mk.no')).toHaveCSS('color', 'rgb(255, 91, 73)');
@@ -789,7 +789,7 @@ test.describe('an area', () => {
     test('ticking all of them ticks the task; unticking one unticks it', async ({ page, wiki }) => {
       await open(page, wiki);
       await openSettings(page);
-      await page.getByRole('menuitemcheckbox', { name: 'Done steps and tasks' }).click();
+      await page.getByRole('switch', { name: 'Done steps and tasks' }).click();
       await closeSettings(page);
       for (const i of [1, 2, 3]) await task(page, '993:' + i).locator('.cb').click();
       await expect(task(page, '993')).not.toHaveClass(/\bdone\b/);
@@ -807,7 +807,7 @@ test.describe('an area', () => {
     test('ticking the task ticks all its steps', async ({ page, wiki }) => {
       await open(page, wiki);
       await openSettings(page);
-      await page.getByRole('menuitemcheckbox', { name: 'Done steps and tasks' }).click();
+      await page.getByRole('switch', { name: 'Done steps and tasks' }).click();
       await closeSettings(page);
       await task(page, '993').locator(':scope > .row > .cb').click();
       for (const i of [1, 2, 3, 4]) await expect(task(page, '993:' + i).locator('.cb')).toBeChecked();
@@ -834,7 +834,7 @@ test.describe('an area', () => {
     expect((await stored(page, 'aprog.Ardougne')).tasks).toEqual({ 448: 1 });
     // "Done steps and tasks" shows them again, so you can untick one
     await openSettings(page);
-    await page.getByRole('menuitemcheckbox', { name: 'Done steps and tasks' }).click();
+    await page.getByRole('switch', { name: 'Done steps and tasks' }).click();
     await closeSettings(page);
     await expect(task(page, '448')).toBeVisible();
     await task(page, '448').locator('.cb').click();

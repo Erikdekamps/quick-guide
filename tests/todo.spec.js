@@ -1298,11 +1298,11 @@ test.describe('goals that tick themselves', () => {
     const skills = page.locator('section[data-ov="skills"] ul.skl-list');
     // Magic 75 you have: no button; Herblore 65 you do not
     await expect(skills.locator('li').nth(0).locator('.addgoal')).toHaveCount(0);
-    await skills.getByRole('button', { name: 'Add 65 Herblore to my list' }).click();
+    await skills.getByRole('button', { name: 'Add 65 Herblore as a goal' }).click();
     await expect(dialog(page).locator('.what')).toHaveText('65 Herblore');
     await addTo(page);
     await expect(page.locator('#toast')).toContainText('Added to My list.');
-    await expect(skills.getByRole('button', { name: 'Add 65 Herblore to my list' })).toHaveCount(0);
+    await expect(skills.getByRole('button', { name: 'Add 65 Herblore as a goal' })).toHaveCount(0);
     expect(await saved(page)).toEqual({ 'My list': ['skill:65 herblore'] });
   });
 });

@@ -415,7 +415,7 @@ test.describe('a cape', () => {
     await expect(cheevo(page, '4949')).toBeHidden();
     await openSettings(page);
     await expect(page.locator('.bn[data-home="settings"]')).toHaveAttribute('aria-current', 'page');
-    await page.getByRole('menuitemcheckbox', { name: 'Done steps and tasks' }).click();
+    await page.getByRole('switch', { name: 'Done steps and tasks' }).click();
     // the button of Achievements goes back to the cape
     await page.locator('.bn[data-home="areas"]').click();
     await expect(page.locator('h1.qt')).toHaveText(MQC);
@@ -575,7 +575,7 @@ test.describe('more about each achievement', () => {
     await expect(sw.locator('.need')).toHaveClass(/\blow\b/);
     await expect(sw.locator('.need .skl')).toHaveClass(/\blow\b/);
     await expect(sw.locator('.need .mk.no')).toHaveAttribute('title', 'Too low: you have 80');
-    await expect(sw.locator('.need .addgoal')).toHaveAttribute('aria-label', 'Add 93 Magic to my list');
+    await expect(sw.locator('.need .addgoal')).toHaveAttribute('aria-label', 'Add 93 Magic as a goal');
     await expect(sw.locator('.howto')).toHaveText(/^Fully enchant the broomstick by bringing it to various magic users around the world\./);
     // nothing it needs: no line
     await expect(cheevo(page, '3612').locator('.need')).toHaveCount(0);
@@ -680,7 +680,7 @@ test.describe('achievements on My list', () => {
     await page.locator('.bn[data-home="areas"]').click();
     await card(page, 'mqc').click();
     await openSettings(page);
-    await page.getByRole('menuitemcheckbox', { name: 'Done steps and tasks' }).click();
+    await page.getByRole('switch', { name: 'Done steps and tasks' }).click();
     await closeSettings(page);
     await cheevo(page, '2111').locator('.cb').click();
     await page.locator('.bn[data-home="todo"]').click();

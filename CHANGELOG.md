@@ -10,6 +10,17 @@ The version is three numbers, MAJOR.MINOR.PATCH ([semantic versioning](https://s
 
 ## [Unreleased]
 
+## [1.45.1] - 2026-12-10
+
+### Fixed
+
+- Easier to use with a screen reader and for weak eyes. A new test checks every screen for this.
+  - Links in text have a faint underline, so you can tell them from the text without their colour.
+  - The switches in Settings say they are switches.
+  - The small "goal" button says "goal" to a screen reader too: "Add 93 Magic as a goal".
+  - The quests a quest needs have a bit more room between them, so they are easier to tap.
+  - The grey small text in the blue theme is a bit lighter, so it is easier to read.
+
 ## [1.45.0] - 2026-11-21
 
 ### Added

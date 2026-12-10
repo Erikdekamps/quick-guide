@@ -186,7 +186,7 @@ test.describe('menus', () => {
   test('done steps and tasks: shown and hidden again, remembered', async ({ page }) => {
     await openQuest(page, expect, 'While Guthix Sleeps');
     await page.locator('.bn[data-home="settings"]').click();
-    const t = page.getByRole('menuitemcheckbox', { name: 'Done steps and tasks' });
+    const t = page.getByRole('switch', { name: 'Done steps and tasks' });
     await expect(t).toHaveAttribute('aria-checked', 'false');
     await t.click();
     await expect(t).toHaveAttribute('aria-checked', 'true');
