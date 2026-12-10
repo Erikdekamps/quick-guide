@@ -9,7 +9,7 @@ const box = (scope, label) => scope.locator('details.acc').filter({ has: scope.p
 
 async function showDone(page) {
   await page.locator('.bn[data-home="settings"]').click();
-  await page.getByRole('menuitemcheckbox', { name: 'Done steps and tasks' }).click();
+  await page.getByRole('switch', { name: 'Done steps and tasks' }).click();
   await page.keyboard.press('Escape');
 }
 

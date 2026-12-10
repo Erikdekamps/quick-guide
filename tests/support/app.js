@@ -325,7 +325,7 @@ async function choose(page, id, value) {
 // Flips a switch in the settings, like "Hide done quests", then closes the settings.
 async function toggle(page, name) {
   await openSettings(page);
-  await page.getByRole('menuitemcheckbox', { name }).click();
+  await page.getByRole('switch', { name }).click();
   await closeSettings(page);
 }
 // Looks up a character in the settings. The settings stay open, so you can see the answer.

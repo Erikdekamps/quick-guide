@@ -115,7 +115,7 @@ test.describe('hide done quests', () => {
     await seed(page, done);
     await openApp(page, expect);
     await page.locator('.bn[data-home="settings"]').click();
-    await expect(page.getByRole('menuitemcheckbox', { name: 'Done quests and tiers' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('switch', { name: 'Done quests and tiers' })).toHaveAttribute('aria-checked', 'true');
     await closeSettings(page);
     await expect(page.locator(".q[data-quest=\"Cook's Assistant\"]")).toBeVisible();
   });
@@ -132,7 +132,7 @@ test.describe('hide done quests', () => {
     await page.reload();
     await expect(page.locator(".q[data-quest=\"Cook's Assistant\"]")).toHaveCount(0);
     await page.locator('.bn[data-home="settings"]').click();
-    await expect(page.getByRole('menuitemcheckbox', { name: 'Done quests and tiers' })).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByRole('switch', { name: 'Done quests and tiers' })).toHaveAttribute('aria-checked', 'false');
   });
 
   test('ticked again: they come back', async ({ page }) => {

@@ -536,7 +536,7 @@
 
   // ---------- the settings' rows and the dots menu (quest or area actions) ----------
   function toggleHtml(act, icon, label, on) {
-    return '<button class="mi" type="button" role="menuitemcheckbox" aria-checked="' + (on ? 'true' : 'false') + '" data-act="' + act + '">' +
+    return '<button class="mi" type="button" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-act="' + act + '">' +
       icon + '<span class="ml">' + label + '</span><span class="tg" aria-hidden="true"></span></button>';
   }
   function selectHtml(id, label, list, value) {
@@ -889,7 +889,7 @@
       (boost ? ' <sup class="bst" title="You may use a boost for this level">(boostable)</sup>' : '') +
       (note ? ' <span class="x">' + esc(note) + '</span>' : '') +
       (st === 'low' && !A.hasSkillGoal(s.skill, s.level) ? ' <button class="addgoal" type="button" data-addgoal="' + esc(String(s.skill).toLowerCase()) + '" data-level="' + esc(s.level) + '"' +
-        ' aria-label="Add ' + esc(s.level + ' ' + s.skill) + ' to my list" title="Add this level to my list">' + I.plus + 'goal</button>' : '') + '</' + tag + '>';
+        ' aria-label="Add ' + esc(s.level + ' ' + s.skill) + ' as a goal" title="Add this level to my list">' + I.plus + 'goal</button>' : '') + '</' + tag + '>';
   }
   // "New": a thing that came out on the wiki since the app last read that page (at: when the app found it).
   function isNew(at) { return +at > 0 && Date.now() - at < NEW_FOR; }
