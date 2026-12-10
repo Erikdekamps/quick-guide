@@ -1,6 +1,4 @@
-// The screens of the app, each with what is saved before it starts and the clicks that lead to it. The design boards
-// (boards.spec.js) save each one as a board; tests/accessibility.spec.js checks each one with axe.
-// The app runs like in the tests (tests/support/app.js: the fake wiki, no internet), with a fixed clock and fixed ids.
+// The screens of the app, for the design boards and tests/accessibility.spec.js.
 const { expect, seed, openQuest, openTab, withAllAreas, withCapes } = require('../../tests/support/app');
 
 const NOW = '2026-11-21T12:00:00Z';

@@ -1,14 +1,12 @@
-// Accessibility: every screen, checked with axe against WCAG 2.2, levels A and AA (what a screen reader, a keyboard
-// and weak eyes need). The screens are the design boards' own (tools/designs/screens.js), and a few more.
-// Both themes, because the colours differ. Any problem fails, with what is wrong and where.
+// Accessibility: every screen, checked with axe against WCAG 2.2, levels A and AA.
 const AxeBuilder = require('@axe-core/playwright').default;
 const { test, expect, openQuest, openTab, openSettings, withAllAreas, withCapes } = require('./support/app');
 const { BOARDS, ardougneHard, start, saved } = require('../tools/designs/screens');
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
 
-// What axe finds on the page as it is now, as lines to read: what is wrong, then where.
-// With a menu or a dialog open, only that: it covers the screen behind it, which has its own check without it.
+// What axe finds: what is wrong, then where.
+// With a menu or a dialog open, only that.
 async function problems(page) {
   const axe = new AxeBuilder({ page }).withTags(WCAG);
   for (const id of ['menu', 'tmenu', 'td', 'bk']) if (await page.locator('#' + id).isVisible()) axe.include('#' + id);
