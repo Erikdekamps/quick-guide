@@ -10,6 +10,12 @@ The version is three numbers, MAJOR.MINOR.PATCH ([semantic versioning](https://s
 
 ## [Unreleased]
 
+## [1.45.2] - 2026-12-10
+
+### Changed
+
+- Type notes in the code, for the new type check. Nothing changes in how the app works.
+
 ## [1.45.1] - 2026-12-10
 
 ### Fixed

@@ -74,7 +74,7 @@ test.describe('ticking', () => {
     await tick(page, 'In Taverley');
     await tick(page, 'Go upstairs');
     const gap = await page.evaluate(() => {
-      const main = document.getElementById('main'), cur = main.querySelector('li.step.cur'), sh = cur.closest('.sec').querySelector('.sh');
+      const main = document.getElementById('main'), cur = main.querySelector('li.step.cur'), sh = /** @type {HTMLElement} */ (cur.closest('.sec').querySelector('.sh'));
       return cur.getBoundingClientRect().top - main.getBoundingClientRect().top - (sh.offsetHeight - 1);
     });
     expect(Math.abs(gap)).toBeLessThanOrEqual(3);

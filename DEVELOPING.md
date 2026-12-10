@@ -165,6 +165,7 @@ No other service is used. The fonts come with the app (`vendor/fonts/`).
 | `stryker.config.js`, `tests/support/mutants.js`, `tests/mutants.json` | The mutation tests: small changes to the app that no unit test notices yet (see [Tests](#tests)) |
 | `tools/designs/` | Builds the design boards and their pictures from the app: `npm run designs` (see [designs/README.md](designs/README.md)). `screens.js` has the screens: what is saved, and the clicks that lead to each one |
 | `eslint.config.js` | The code check: `npm run lint` |
+| `jsconfig.json`, `tests/jsconfig.json`, `types.d.ts`, `tests/types.d.ts` | The type check: `npm run types` |
 | `.github/workflows/tests.yml` | Every pull request: code check and security check, then the tests, then the live wiki check |
 | `.github/actions/setup/` | What the jobs on GitHub start with: Node, the npm packages, and Chromium (kept between runs) |
 | `.github/workflows/live.yml` | Checks the app against the real wiki every Monday |
@@ -210,7 +211,7 @@ in a 360 × 720 window, like Alt1, and click through it like a person would.
 - The other tests open the app in the browser.
 - On GitHub, every pull request runs its checks in three steps (`.github/workflows/tests.yml`). A step starts only
   when the one before it passed, so a mistake stops everything after it:
-  1. **Code check** (`npm run lint`, and the version check) and **Security check** (`npm run security`, see below),
+  1. **Code check** (`npm run lint`, `npm run types`, and the version check) and **Security check** (`npm run security`, see below),
      side by side.
   2. **App tests**: `npm run coverage`. The unit tests run first, once; then the browser tests, and the coverage check.
   3. **Live wiki check**: only when the pull request changes how the app reads the wiki.
@@ -253,6 +254,9 @@ npm test
 ```
 
 - `npm run test:unit` runs only the unit tests: a few seconds, no browser needed.
+- `npm run types` is the type check, with TypeScript: a name used as the wrong kind of thing, like text where a number
+  should be. It checks the app's files (`jsconfig.json`), and the tests and tools (`tests/jsconfig.json`). It runs on
+  GitHub with the code check.
 - `npm run lint` is the code check: names that are not defined or not used, and other mistakes. The app's files may
   use what a browser has, the tests and tools what Node has. The script in `index.html` is checked too.
 - `npm run test:live` checks against the real wiki (needs the internet).

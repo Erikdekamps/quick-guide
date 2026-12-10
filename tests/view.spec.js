@@ -78,7 +78,7 @@ test.describe('a reload keeps the view', () => {
     await expect.poll(() => scrolled(page)).toBe(250);
     // ticking a task keeps the place (clicked in the page: Playwright would scroll the box into view first)
     const box = page.locator('#main input[data-acb]').nth(3);
-    await box.evaluate((e) => e.click());
+    await box.evaluate((/** @type {HTMLElement} */ e) => e.click());
     await expect(box).toBeChecked();
     expect(await scrolled(page)).toBe(250);
   });

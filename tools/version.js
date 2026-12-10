@@ -56,7 +56,7 @@ function localFiles(htmlText) {
 }
 // The headings of CHANGELOG.md, top to bottom: [{ name, date, at, end }] (end: where the next heading starts).
 function headings(text) {
-  const out = [...text.matchAll(HEADING)].map((m) => ({ name: m[1], date: m[2] || '', at: m.index, body: m.index + m[0].length }));
+  const out = [...text.matchAll(HEADING)].map((m) => ({ name: m[1], date: m[2] || '', at: m.index, body: m.index + m[0].length, end: 0 }));
   out.forEach((h, i) => { h.end = i + 1 < out.length ? out[i + 1].at : text.length; });
   return out;
 }

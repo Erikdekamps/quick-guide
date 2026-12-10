@@ -208,6 +208,7 @@ function watchErrors(context) {
   };
 }
 
+/** @type {import('@playwright/test').TestType<import('@playwright/test').PlaywrightTestArgs & import('@playwright/test').PlaywrightTestOptions & { wiki: Wiki, tiles: string[], pageErrors: RegExp[] }, import('@playwright/test').PlaywrightWorkerArgs & import('@playwright/test').PlaywrightWorkerOptions>} */
 const test = base.test.extend({
   wiki: async ({}, use) => { await use(new Wiki().standard()); },
   // Map tile requests, so a test can check them.

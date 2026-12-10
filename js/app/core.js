@@ -52,10 +52,10 @@
     return;
   }
   // What the files share (see the top of this file). A file that did not load leaves its name out of A.loaded.
-  var A = window.QuickGuideApp = { loaded: {}, share: function (o) { Object.keys(o).forEach(function (k) { A[k] = o[k]; }); } };
+  var A = window.QuickGuideApp = /** @type {any} */ ({ loaded: {}, share: function (o) { Object.keys(o).forEach(function (k) { A[k] = o[k]; }); } });
   // The app's version: the ?v= cache number its files are loaded with (npm run bump raises it). Settings shows it.
   var VERSION = (function () {
-    var m = document.currentScript && /[?&]v=(\d+\.\d+\.\d+)/.exec(document.currentScript.src);
+    var m = document.currentScript && /[?&]v=(\d+\.\d+\.\d+)/.exec(/** @type {HTMLScriptElement} */ (document.currentScript).src);
     return m ? m[1] : '';
   })();
   var PREFIX = 'qg1.';
@@ -641,10 +641,11 @@
   }
   // Remembers where #main is scrolled, for the place on screen (the newest place goes last).
   app.addEventListener('scroll', function (ev) {
-    if (!ev.target || ev.target.id !== 'main') return;
+    var t = /** @type {HTMLElement} */ (ev.target);
+    if (!t || t.id !== 'main') return;
     var k = place();
     delete S.scroll[k];
-    S.scroll[k] = ev.target.scrollTop;
+    S.scroll[k] = t.scrollTop;
     saveView();
   }, true);
 
@@ -970,7 +971,7 @@
           if (!e.isIntersecting || !S.mapWatch) return;
           S.mapWatch.unobserve(e.target);
           e.target.removeAttribute('data-watch');
-          if (e.target.offsetParent !== null) initMap(e.target);
+          if (/** @type {HTMLElement} */ (e.target).offsetParent !== null) initMap(e.target);
         });
       }, { root: main, rootMargin: '200px 0px' });
     }
@@ -1053,7 +1054,7 @@
     resizeMaps();
     var v = byId('fsv');
     if (v) v.textContent = S.set.fontSize;
-    var down = document.querySelector('[data-act="font-down"]'), up = document.querySelector('[data-act="font-up"]');
+    var down = /** @type {HTMLButtonElement} */ (document.querySelector('[data-act="font-down"]')), up = /** @type {HTMLButtonElement} */ (document.querySelector('[data-act="font-up"]'));
     if (down) down.disabled = S.set.fontSize <= FONT_MIN;
     if (up) up.disabled = S.set.fontSize >= FONT_MAX;
   }

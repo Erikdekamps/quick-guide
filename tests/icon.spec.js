@@ -81,13 +81,13 @@ test.describe('in the title band', () => {
       await openApp(page, expect);
       const emb = page.locator('.hdr img.emb');
       await expect(emb).toHaveAttribute('src', 'icon.svg');
-      expect(await emb.evaluate((e) => e.complete && e.naturalWidth > 0)).toBe(true);
+      expect(await emb.evaluate((/** @type {HTMLImageElement} */ e) => e.complete && e.naturalWidth > 0)).toBe(true);
       // the window parts keep their size: the text size setting does not make it bigger
       expect(await emb.boundingBox()).toMatchObject({ width: 26, height: 26 });
       // it stands out from the band behind it: its silver rim is much lighter than the band just above it
       const hb = await page.locator('.hdr').boundingBox(), eb = await emb.boundingBox();
       const png = (await page.locator('.hdr').screenshot()).toString('base64');
-      const lum = await page.evaluate(async ([src, e, w]) => {
+      const lum = await page.evaluate(async (/** @type {[string, { x: number, y: number, w: number }, number]} */ [src, e, w]) => {
         const im = new Image();
         im.src = 'data:image/png;base64,' + src;
         await im.decode();

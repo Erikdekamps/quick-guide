@@ -224,7 +224,7 @@
   document.addEventListener('click', function (ev) {
     // Look at where the click was, not where the target is now: a button in a menu may be redrawn by the click.
     var path = ev.composedPath ? ev.composedPath() : [ev.target];
-    var inside = path.some(function (n) { return n.nodeType === 1 && (n.classList.contains('menu') || n.hasAttribute('data-menu')); });
+    var inside = path.some(function (/** @type {Element} */ n) { return n.nodeType === 1 && (n.classList.contains('menu') || n.hasAttribute('data-menu')); });
     if (!inside) closeMenus();
   });
   // My list: more than one line pasted in the box at the end of a list is a list to paste.
@@ -248,7 +248,7 @@
   // Inside Alt1, web links open in your normal browser, so the app window stays on the guide.
   document.addEventListener('click', function (ev) {
     if (!window.alt1 || typeof window.alt1.openBrowser !== 'function') return;
-    var a = ev.target.closest && ev.target.closest('a[href]');
+    var t = /** @type {Element} */ (ev.target), a = /** @type {HTMLAnchorElement} */ (t.closest && t.closest('a[href]'));
     if (!a || !/^https?:/i.test(a.href)) return;
     ev.preventDefault();
     try { window.alt1.openBrowser(a.href); } catch (e) { /* stay on the guide */ }

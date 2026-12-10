@@ -160,7 +160,7 @@
       var f = a.closest('form.qadd');
       if (a.hasAttribute('data-gcb')) sel = '[data-gcb="' + cssq(a.getAttribute('data-gcb')) + '"]';
       else if (a.hasAttribute('data-subcb')) sel = '[data-subcb="' + cssq(a.getAttribute('data-subcb')) + '"][data-gid="' + cssq(a.getAttribute('data-gid')) + '"]';
-      else if (f && a.tagName === 'INPUT') { sel = (f.hasAttribute('data-sadd') ? 'form.sadd' : 'form[data-qadd="' + cssq(f.getAttribute('data-qadd')) + '"]') + ' input'; val = a.value; }
+      else if (f && a.tagName === 'INPUT') { sel = (f.hasAttribute('data-sadd') ? 'form.sadd' : 'form[data-qadd="' + cssq(f.getAttribute('data-qadd')) + '"]') + ' input'; val = /** @type {HTMLInputElement} */ (a).value; }
     }
     var ul = a.closest('ul.todo[data-list]');
     if (!patchTodo(ul ? ul.getAttribute('data-list') : '')) A.drawList();

@@ -82,6 +82,7 @@ async function ardougneHard(page, wiki, theme) {
   await page.locator('li[data-task="495"]').evaluate((li) => { const m = document.getElementById('main'); m.scrollTop += li.getBoundingClientRect().top - m.getBoundingClientRect().top - 72; });
 }
 
+/** @type {Record<string, [string, (o: { page: import('@playwright/test').Page, wiki: any }) => Promise<void>]>} */
 const BOARDS = {
   MyList: ['My list', async ({ page, wiki }) => {
     await myList(page, wiki);
