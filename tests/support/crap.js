@@ -62,7 +62,7 @@ function nameOf(fn, parent) {
 // Every function in a file: [{ name, line, start, complexity, points }]. points: where its statements and arms start.
 function analyze(src) {
   const out = [];
-  (function visit(node, parent, fn) {
+  (/** @param {any} node @param {any} parent @param {any} fn */ function visit(node, parent, fn) {
     if (!node || typeof node.type !== 'string') return;
     if (FUNCTIONS.has(node.type)) {
       const own = nameOf(node, parent), named = node.id || (parent && /^(Property|VariableDeclarator|AssignmentExpression)$/.test(parent.type));
