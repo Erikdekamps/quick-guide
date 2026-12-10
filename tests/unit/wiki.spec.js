@@ -322,3 +322,62 @@ test.describe('asking the wiki', () => {
     await expect(hasty().D.loadList()).rejects.toMatchObject({ code: 'timeout' });
   });
 });
+
+test.describe('patterns for wiki pages', () => {
+  const Wk = load().window.QuickGuideWiki;
+
+  test('a skill and its level, for every skill', () => {
+    expect(Wk.SKILLS).toHaveLength(29);
+    for (const s of Wk.SKILLS) {
+      expect(Wk.SKILL_RE.exec('70 ' + s + ' (boostable)'), s).toEqual(expect.arrayContaining(['70', s, '(boostable)']));
+      expect(Wk.SKILL_RE.test('5' + s.toLowerCase()), s).toBe(true);
+    }
+    expect(Wk.SKILL_RE.test('1000 Magic')).toBe(false);
+    expect(Wk.SKILL_RE.test('Magic 70')).toBe(false);
+    expect(Wk.SKILL_RE.test('70 Magical')).toBe(false);
+  });
+
+  test('a fairy ring code', () => {
+    for (const c of ['AIP', 'DLS', 'BJQ', 'CKR']) expect(Wk.FAIRY_RE.test(c), c).toBe(true);
+    for (const c of ['EIP', 'AHP', 'AIT', 'aip', 'AIPS', 'XAIP', 'AI']) expect(Wk.FAIRY_RE.test(c), c).toBe(false);
+  });
+
+  test('blocks, tags to drop and inline tags', () => {
+    for (const t of ['P', 'DIV', 'H1', 'H6', 'TABLE', 'TD', 'CAPTION']) expect(Wk.BLOCK_RE.test(t), t).toBe(true);
+    for (const t of ['H7', 'PRE', 'XP', 'PX', 'SPAN', 'TDX']) expect(Wk.BLOCK_RE.test(t), t).toBe(false);
+    for (const t of ['STYLE', 'SCRIPT', 'svg', 'math', 'IFRAME']) expect(Wk.DROP_RE.test(t), t).toBe(true);
+    for (const t of ['SCRIPTS', 'XSTYLE', 'DIV']) expect(Wk.DROP_RE.test(t), t).toBe(false);
+    for (const t of ['A', 'B', 'SPAN', 'IMG', 'BR']) expect(Wk.INLINE_RE.test(t), t).toBe(true);
+    for (const t of ['AB', 'XA', 'DIV', 'P']) expect(Wk.INLINE_RE.test(t), t).toBe(false);
+  });
+});
+
+test.describe("a player's levels", () => {
+  const HISCORE = ['Overall', 'Attack', 'Defence', 'Strength', 'Constitution', 'Ranged', 'Prayer', 'Magic', 'Cooking',
+    'Woodcutting', 'Fletching', 'Fishing', 'Firemaking', 'Crafting', 'Smithing', 'Mining', 'Herblore', 'Agility', 'Thieving',
+    'Slayer', 'Farming', 'Runecrafting', 'Hunter', 'Construction', 'Summoning', 'Dungeoneering', 'Divination', 'Invention',
+    'Archaeology', 'Necromancy'];
+  const quests = [{ title: 'Rune Mysteries', status: 'COMPLETED' }];
+
+  test('the hiscores give every skill by its number', async () => {
+    const fetch = fakeFetch((url) => {
+      if (/playerData/.test(url)) return { status: 404, json: {} };
+      if (/playerQuests/.test(url)) return { json: { quests } };
+      return { json: { skills: HISCORE.map((s, id) => ({ id, level: id + 1 })) } };
+    });
+    const p = await load({ fetch }).QG.loadPlayer('Bob');
+    expect(p.source).toBe('RuneMetrics');
+    expect(p.levels).toEqual(Object.fromEntries(HISCORE.map((s, id) => [s.toLowerCase(), id + 1])));
+  });
+
+  test('the Player Data API: through the wiki, else at Jagex, with the game\'s own skill names', async () => {
+    const fetch = fakeFetch((url) => {
+      if (url.startsWith('https://runescape.wiki/')) throw new Error('down');
+      return { json: { name: 'Bob', quests, skills: { hitpoints: { level: 90 }, runecraft: { level: 80 }, magic: { level: 99 } } } };
+    });
+    const p = await load({ fetch }).QG.loadPlayer('Bob');
+    expect(fetch.urls.map((u) => u.split('/api/')[0])).toEqual([
+      'https://runescape.wiki/cors/m=adventurers-log', 'https://secure.runescape.com/m=adventurers-log']);
+    expect(p).toMatchObject({ source: 'Player Data', levels: { constitution: 90, runecrafting: 80, magic: 99 } });
+  });
+});
