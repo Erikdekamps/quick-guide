@@ -162,11 +162,13 @@ No other service is used. The fonts come with the app (`vendor/fonts/`).
 | `tests/support/` | What the tests share: `app.js` (the fake wiki and the helpers of the browser tests) and `coverage.js` (which code no test runs) |
 | `tests/fixtures/` | Pages of the wiki, saved, for the fake wiki (`tests/fixtures/wiki/`) |
 | `tests/coverage.json` | The code no test runs yet (see [Tests](#tests)) |
+| `stryker.config.js`, `tests/support/mutants.js`, `tests/mutants.json` | The mutation tests: small changes to the app that no unit test notices yet (see [Tests](#tests)) |
 | `tools/designs/` | Builds the design boards and their pictures from the app: `npm run designs` (see [designs/README.md](designs/README.md)). `screens.js` has the screens: what is saved, and the clicks that lead to each one |
 | `eslint.config.js` | The code check: `npm run lint` |
 | `.github/workflows/tests.yml` | Every pull request: code check and security check, then the tests, then the live wiki check |
 | `.github/actions/setup/` | What the jobs on GitHub start with: Node, the npm packages, and Chromium (kept between runs) |
 | `.github/workflows/live.yml` | Checks the app against the real wiki every Monday |
+| `.github/workflows/mutation.yml` | Runs the mutation tests every Monday |
 | `.github/workflows/deploy.yml` | Puts the app from `main` on GitHub Pages (only the app's files), and makes a release of each new version |
 | `.github/pull_request_template.md` | The checklist of a pull request |
 | `CLAUDE.md` | The rules Claude follows when it works on the app |
@@ -223,6 +225,12 @@ in a 360 × 720 window, like Alt1, and click through it like a person would.
   that no test runs (a part of an `if`, a fallback, a function), in the unit tests or in the browser.
   `tests/coverage.json` lists the code no test runs yet. The pieces of code themselves are compared, not how many
   there are: new code without a test fails, also when other code without a test went away.
+- Mutation tests check that the unit tests check what the code does, not only that it runs. [Stryker](https://stryker-mutator.io/)
+  makes small changes to the app, one at a time, such as `<` into `<=` or `&&` into `||`. Then it runs the unit tests that
+  run that code. A test that fails "kills" the change. A change that survives is one no test noticed.
+  `tests/mutants.json` lists the survivors of now: a new one fails, like new code without a test fails the coverage check.
+  The unit tests that load the app run in plain Node here (`QG_NODE_TEST=1`, see `tests/unit/load.js`). It takes about 20
+  minutes, so GitHub runs it every Monday (`.github/workflows/mutation.yml`), not on every pull request.
 - A test that passes only on its second try fails the run. The live wiki check is the exception: the real wiki is
   slow now and then.
 - No test waits a fixed time or looks at the clock on the wall: a test that checks nothing happens moves the page's
@@ -250,6 +258,8 @@ npm test
 - `npm run test:live` checks against the real wiki (needs the internet).
 - `npm run coverage` runs the tests and shows how much of each file they run. It fails when there is code no test runs
   that `tests/coverage.json` does not list. When code in that list is gone, `npm run coverage -- --update` saves that.
+- `npm run mutation` runs the mutation tests (about 20 minutes), then checks the survivors against `tests/mutants.json`.
+  When survivors are gone, `npm run mutation -- --update` saves that. The report is in `reports/mutation/index.html`.
 - `npm run bump -- patch|minor|major` and `npm run check:version` (see [Versions](#versions)).
 - `npm run security` checks for known security problems and newer versions (see below).
 - `npm run icon` makes `icon.png` again after you change `icon.svg` (a test checks the two are the same picture).

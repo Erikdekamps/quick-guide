@@ -45,6 +45,15 @@ function storage(keys) {
   };
 }
 
+// The app's timers that are still waiting.
+const WAITING = new Set();
+function later(fn, ms, ...args) {
+  const t = setTimeout(() => { WAITING.delete(t); fn(...args); }, ms);
+  WAITING.add(t);
+  return t;
+}
+function stop(t) { WAITING.delete(t); clearTimeout(t); }
+
 function load(opts = {}) {
   const el = () => ({ addEventListener() {}, removeEventListener() {} });
   const app = el();
@@ -61,13 +70,20 @@ function load(opts = {}) {
     document,
     localStorage: storage(opts.storage),
     fetch: opts.fetch || (() => Promise.reject(new Error('This test gave no fetch: load({ fetch })'))),
-    setTimeout, clearTimeout, AbortController, URL, URLSearchParams,
+    setTimeout: later, clearTimeout: stop, AbortController, URL, URLSearchParams,
     navigator: { userAgent: 'node' },
     location: { href: ORIGIN + '/', protocol: 'http:' },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     addEventListener() {}
   };
   window.window = window;
+  // Stryker's state, for the mutation tests.
+  const mutant = process.env.__STRYKER_ACTIVE_MUTANT__;
+  if (globalThis.__stryker__ || mutant) {
+    const ns = globalThis.__stryker__ || (globalThis.__stryker__ = {});
+    if (ns.activeMutant === undefined && mutant) ns.activeMutant = mutant;
+    window.__stryker__ = ns;
+  }
   const ctx = vm.createContext(window);
   for (const [f, src] of SOURCES) {
     // core.js reads the version from the ?v= it is loaded with, like in the browser
@@ -107,7 +123,17 @@ function fakeFetch(answer) {
 // The page titles a wiki API URL asks for.
 function titlesOf(url) { return new URL(url).searchParams.get('titles').split('|'); }
 
-const test = base.test.extend({
+// Node's own test runner, with the names of Playwright's.
+function nodeTest() {
+  const nt = require('node:test');
+  nt.after(() => { for (const w of WAITING) clearTimeout(w); WAITING.clear(); });
+  const t = (name, fn) => nt.test(name, () => fn({}));
+  t.describe = (name, fn) => nt.describe(name, fn);
+  return t;
+}
+
+// QG_NODE_TEST=1: plain Node.
+const test = process.env.QG_NODE_TEST ? nodeTest() : base.test.extend({
   appCoverage: [async ({}, use) => {
     const dir = process.env.QG_COVERAGE;
     if (!dir) { await use(); return; }

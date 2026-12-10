@@ -1,0 +1,26 @@
+name: Mutation tests
+
+# Every Monday, and by hand. Run it yourself with: npm run mutation
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 7 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: Mutation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm run mutation
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          retention-days: 14
