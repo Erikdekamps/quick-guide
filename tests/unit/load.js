@@ -8,9 +8,6 @@
 //
 // With QG_COVERAGE set (npm run coverage), the unit tests also save which code of the app they ran, next to what the
 // browser tests ran, so tests/coverage.json counts both.
-//
-// The tests that use load() also run in plain Node (QG_NODE_TEST=1 node --test), for the mutation tests (stryker.config.js): then test
-// is Node's own, and the mutated app shares Stryker's state with Node, so Stryker knows which change is on.
 const fs = require('fs');
 const inspector = require('inspector');
 const path = require('path');
@@ -48,8 +45,7 @@ function storage(keys) {
   };
 }
 
-// The app's timers that are still waiting: in plain Node, they are stopped when a file's tests are done, so Node does not
-// wait for them before it ends.
+// The app's timers that are still waiting.
 const WAITING = new Set();
 function later(fn, ms, ...args) {
   const t = setTimeout(() => { WAITING.delete(t); fn(...args); }, ms);
@@ -81,8 +77,7 @@ function load(opts = {}) {
     addEventListener() {}
   };
   window.window = window;
-  // In a mutation test run, Stryker keeps in Node's global which change is on (it says which in an environment
-  // variable) and which code ran. The app gets the same, as it has no process.env of its own.
+  // Stryker's state, for the mutation tests.
   const mutant = process.env.__STRYKER_ACTIVE_MUTANT__;
   if (globalThis.__stryker__ || mutant) {
     const ns = globalThis.__stryker__ || (globalThis.__stryker__ = {});
@@ -128,7 +123,7 @@ function fakeFetch(answer) {
 // The page titles a wiki API URL asks for.
 function titlesOf(url) { return new URL(url).searchParams.get('titles').split('|'); }
 
-// Node's own test runner (node --test), with the names of Playwright's: test(name, fn) and test.describe(name, fn).
+// Node's own test runner, with the names of Playwright's.
 function nodeTest() {
   const nt = require('node:test');
   nt.after(() => { for (const w of WAITING) clearTimeout(w); WAITING.clear(); });
@@ -137,7 +132,7 @@ function nodeTest() {
   return t;
 }
 
-// QG_NODE_TEST=1: plain Node (npm run mutation sets it).
+// QG_NODE_TEST=1: plain Node.
 const test = process.env.QG_NODE_TEST ? nodeTest() : base.test.extend({
   appCoverage: [async ({}, use) => {
     const dir = process.env.QG_COVERAGE;

@@ -1,5 +1,4 @@
-// The mutation check (tests/support/mutants.js): which changes to the app no unit test notices, compared with the saved
-// list in tests/mutants.json. A new survivor must fail, also when another one went away.
+// The mutation check: tests/support/mutants.js.
 const { test, expect } = require('@playwright/test');
 const M = require('../support/mutants');
 

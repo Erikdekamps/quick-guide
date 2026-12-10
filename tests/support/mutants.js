@@ -1,13 +1,6 @@
-// Which changes to the app no unit test notices. "npm run mutation" does both steps:
-//   QG_NODE_TEST=1 stryker run          (stryker.config.js; writes reports/mutation/mutation.json)
-//   node tests/support/mutants.js
-// Stryker makes small changes ("mutants") to the app, one at a time, and runs the unit tests that run that code. A test
-// that fails kills the mutant. One that survives is a change no test noticed: a test that runs the code, but does not
-// check what it does. (Code no unit test runs is left out here: the browser tests and npm run coverage check that.)
-// tests/mutants.json lists the mutants that survive now. A survivor that is not in that list fails, so new code comes
-// with tests that check it. Like tests/coverage.json, the mutants themselves are compared, not how many there are.
-// When survivors went away, save the new list, so they cannot come back:
-//   npm run mutation -- --update   (or, without running Stryker again: node tests/support/mutants.js --update)
+// Which changes to the app no unit test notices, against tests/mutants.json.
+//   npm run mutation              runs Stryker, then this check
+//   npm run mutation -- --update  saves the survivors of now
 const fs = require('fs');
 const path = require('path');
 const { compareFile } = require('./coverage');
@@ -17,7 +10,7 @@ const SAVED = path.join(root, 'tests', 'mutants.json');
 const REPORT = path.join(root, 'reports', 'mutation', 'mutation.json');
 
 const short = (t) => t.replace(/\s+/g, ' ').trim().slice(0, 80);
-// The code a mutant changed: from its start to its end (lines and columns count from 1).
+// The code a mutant changed.
 function original(src, loc) {
   const lines = src.split('\n');
   if (loc.start.line === loc.end.line) return lines[loc.start.line - 1].slice(loc.start.column - 1, loc.end.column - 1);
@@ -25,8 +18,7 @@ function original(src, loc) {
     [lines[loc.end.line - 1].slice(0, loc.end.column - 1)]).join('\n');
 }
 
-// The survivors in a Stryker report, per file: { file: [{ line, text }] }. Every file Stryker changed is there, also
-// one without survivors. text: what kind of change, the code, and what it became.
+// The survivors in a Stryker report, per file: { file: [{ line, text }] }.
 function survivors(report) {
   const out = {};
   for (const name of Object.keys(report.files).sort()) {
@@ -38,8 +30,7 @@ function survivors(report) {
   return out;
 }
 
-// Everything against tests/mutants.json. saved: { file: [text] }, now: { file: [{ line, text }] }, exists: is a file
-// still there? Returns { problems: lines to print (none: fine), gone: how many saved survivors are no more }.
+// saved: { file: [text] }, now: { file: [{ line, text }] }, exists(file). Returns { problems, gone }.
 function compare(saved, now, exists) {
   const problems = [];
   let gone = 0;
