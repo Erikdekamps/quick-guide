@@ -162,7 +162,7 @@ No other service is used. The fonts come with the app (`vendor/fonts/`).
 | `tests/support/` | What the tests share: `app.js` (the fake wiki and the helpers of the browser tests) and `coverage.js` (which code no test runs) |
 | `tests/fixtures/` | Pages of the wiki, saved, for the fake wiki (`tests/fixtures/wiki/`) |
 | `tests/coverage.json` | The code no test runs yet (see [Tests](#tests)) |
-| `tools/designs/` | Builds the design boards and their pictures from the app: `npm run designs` (see [designs/README.md](designs/README.md)) |
+| `tools/designs/` | Builds the design boards and their pictures from the app: `npm run designs` (see [designs/README.md](designs/README.md)). `screens.js` has the screens: what is saved, and the clicks that lead to each one |
 | `eslint.config.js` | The code check: `npm run lint` |
 | `.github/workflows/tests.yml` | Every pull request: code check and security check, then the tests, then the live wiki check |
 | `.github/actions/setup/` | What the jobs on GitHub start with: Node, the npm packages, and Chromium (kept between runs) |
@@ -229,6 +229,10 @@ in a 360 × 720 window, like Alt1, and click through it like a person would.
   own clock, or counts what the app asked the wiki.
 - `tests/unit/code.spec.js` checks the code's own rules without a browser: every file is loaded and listed, every name a
   file takes from another one is shared, and every saved key is in the table above.
+- `tests/accessibility.spec.js` checks every screen with [axe](https://github.com/dequelabs/axe-core) against WCAG
+  2.2, levels A and AA: what a screen reader, a keyboard and weak eyes need. It checks every design board's screen
+  (`tools/designs/screens.js`), and a few more in both themes. With a menu or a dialog open, it checks only that.
+  Any problem fails the test, with what is wrong and where.
 - GitHub checks the app against the real wiki once a week, and on a pull request that changes how the app reads
   the wiki (`js/wiki/`). **Actions → Live wiki check → Run workflow** starts it by hand.
 

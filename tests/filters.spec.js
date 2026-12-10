@@ -46,8 +46,8 @@ test.describe('miniquests', () => {
     await page.reload();
     await expect(page.locator('.q[data-quest$="(miniquest)"]')).toHaveCount(0);
     await openSettings(page);
-    await expect(page.getByRole('menuitemcheckbox', { name: 'Miniquests' })).toHaveAttribute('aria-checked', 'false');
-    await page.getByRole('menuitemcheckbox', { name: 'Miniquests' }).click();
+    await expect(page.getByRole('switch', { name: 'Miniquests' })).toHaveAttribute('aria-checked', 'false');
+    await page.getByRole('switch', { name: 'Miniquests' }).click();
     await closeSettings(page);
     await expect(page.locator('#qcount')).toHaveText('15 quests');
   });
@@ -217,7 +217,7 @@ test.describe('Settings holds the player, sorting and filters', () => {
     await openSettings(page);
     await expect(page.locator('#settings .mh')).toHaveText(['Player', 'Show', 'Lists', 'Display', 'Backup', 'Danger zone']);
     await expect(page.getByLabel('Sort by')).toBeVisible();
-    await expect(page.getByRole('menuitemcheckbox', { name: 'Miniquests' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Miniquests' })).toBeVisible();
     // a sort picked in a quest is used by the list
     await page.locator('#sort').selectOption('dif');
     await closeSettings(page);

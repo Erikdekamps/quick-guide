@@ -153,7 +153,7 @@
   --text: #dde3e9;
   --soft: #b0c6da;
   --muted: #8ea9c1;
-  --faint: #718aa0;
+  --faint: #748da3;
   --title: #cfe0ee;
   --hero: #d8e6f2;
   --btn-edge: #55728d;
@@ -248,8 +248,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 [hidden] { display: none !important; }
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a { color: var(--link); text-decoration: underline; text-decoration-color: rgba(var(--gold-rgb), .35); text-underline-offset: 2px; }
+a:hover { text-decoration-color: currentColor; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -903,7 +903,7 @@ kbd {
 .acc .plain { margin: 0; }
 .acc .para { margin: 8px 0 4px; }
 .tree { list-style: disc; margin: 0; padding: 0 0 0 18px; font-size: .929rem; line-height: 1.4; color: var(--soft); }
-.tree li { padding: 2px 0; }
+.tree li { padding: 3px 0; }
 .xl { display: inline-flex; align-items: center; gap: 6px; margin: 16px 10px 0; font-size: .929rem; }
 .xl .i { width: 14px; height: 14px; }
 .foot { margin: 12px 10px 0; font-size: .821rem; line-height: 1.45; color: var(--faint); }
@@ -1056,8 +1056,7 @@ ul.steps.ql { padding: 0; }
 .skl { color: var(--text); }
 .skl .lv { font-size: inherit; color: var(--text); font-variant-numeric: tabular-nums; }
 .skl .sic { width: 20px; height: 20px; object-fit: contain; vertical-align: middle; }
-.skl .sn { color: var(--link); text-decoration: none; }
-.skl .sn:hover { text-decoration: underline; }
+.skl .sn { color: var(--link); }
 .tree .qlink, .need .qlink { text-decoration: none; }
 .tree .qlink:hover, .need .qlink:hover { text-decoration: underline; }
 .mk { display: inline-block; line-height: 0; vertical-align: middle; }
