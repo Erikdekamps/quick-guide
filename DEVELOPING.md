@@ -287,5 +287,6 @@ The app itself has no npm packages: it runs as plain files in the browser. It us
 - **Dependabot** (`.github/dependabot.yml`): every Monday it opens a pull request for a newer Playwright or a newer
   GitHub Action, so the tests run on it before you merge. It cannot see the Leaflet copy; the security check
   says when a newer Leaflet is out.
+  The Stryker packages only install when they have the same version, so they come in one pull request.
 - To also get a pull request for a security fix as soon as one is out, turn on **Dependabot security updates** on
   GitHub: Settings → Code security → Dependabot.
