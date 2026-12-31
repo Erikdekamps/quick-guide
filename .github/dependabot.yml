@@ -9,6 +9,11 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # The Stryker packages only install when they have the same version, so they come in one pull request.
+    groups:
+      stryker:
+        patterns:
+          - '@stryker-mutator/*'
   - package-ecosystem: github-actions
     directories:
       - /
